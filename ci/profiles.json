@@ -1,0 +1,82 @@
+{
+  "cape": {
+    "revision": "cd4fd32abe25ddd20b3fdf1b2cb7505a45dee59f",
+    "suites": {
+      "factorial": "0ed911a3fc987a11d7f1c2ad17e2d998f87e4e24fa4f2465c8642b12c8f4bf8f",
+      "factorial_naive_recursion": "b1e2435be3d9f0d3d053bb687a2c67c033b171429eb87ef1343ecdf4f9b54744",
+      "fibonacci": "bc012ca3251b3c8399fb3904ffba3ba4ab7e16f9ef0090ff7ae37ee6b20ea209",
+      "fibonacci_naive_recursion": "4c0a9b92408c38d987ec800622df69749834917a4e313274f232a467fa7cd1e4",
+      "htlc": "0617f5707ffc8aa80fcfe2a77c5c891fd88f1129b3ba60e667f1cb72bcab80cd",
+      "linear_vesting": "848fff7ce6d733cf25fb5d2b29b52a5e197bdfb270efd5f0ed905f973964ae1e",
+      "two_party_escrow": "43a389015489acc583c45949fd537865cc1b5d9a54495dc0acefe1880a136143"
+    }
+  },
+  "branches": {
+    "main": "1.3.0",
+    "scalus-0.12.1": "0.12.1",
+    "scalus-0.16.0": "0.16.0",
+    "scalus-0.17.0": "0.17.0",
+    "scalus-0.18.2": "0.18.2",
+    "scalus-1.3.0": "1.3.0"
+  },
+  "profiles": {
+    "0.12.1": {
+      "scala": "3.3.6",
+      "plugin": "scalus-plugin_3",
+      "suites": [
+        "factorial",
+        "factorial_naive_recursion",
+        "fibonacci",
+        "fibonacci_naive_recursion"
+      ]
+    },
+    "0.16.0": {
+      "scala": "3.3.6",
+      "plugin": "scalus-plugin_3",
+      "suites": [
+        "factorial",
+        "factorial_naive_recursion",
+        "fibonacci",
+        "fibonacci_naive_recursion",
+        "htlc"
+      ]
+    },
+    "0.17.0": {
+      "scala": "3.3.7",
+      "plugin": "scalus-plugin_3.3.7",
+      "suites": [
+        "factorial",
+        "factorial_naive_recursion",
+        "fibonacci",
+        "fibonacci_naive_recursion",
+        "htlc"
+      ]
+    },
+    "0.18.2": {
+      "scala": "3.3.7",
+      "plugin": "scalus-plugin_3.3.7",
+      "suites": [
+        "factorial",
+        "factorial_naive_recursion",
+        "fibonacci",
+        "fibonacci_naive_recursion",
+        "htlc",
+        "linear_vesting",
+        "two_party_escrow"
+      ]
+    },
+    "1.3.0": {
+      "scala": "3.3.8",
+      "plugin": "scalus-plugin_3.3.8",
+      "suites": [
+        "factorial",
+        "factorial_naive_recursion",
+        "fibonacci",
+        "fibonacci_naive_recursion",
+        "htlc",
+        "linear_vesting",
+        "two_party_escrow"
+      ]
+    }
+  }
+}
