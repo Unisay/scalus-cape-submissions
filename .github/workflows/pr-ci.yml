@@ -2,7 +2,7 @@ name: UPLC CI
 
 on:
   pull_request:
-    types: [opened, reopened, synchronize, ready_for_review]
+    types: [opened, reopened, synchronize, ready_for_review, edited]
   workflow_dispatch:
     inputs:
       base:
@@ -14,12 +14,17 @@ permissions:
   contents: read
 
 concurrency:
-  group: uplc-${{ github.event.pull_request.number || github.ref }}
+  # Keep title and description edits out of the group for active checks.
+  group: >-
+    ${{ (github.event.action == 'edited' && !github.event.changes.base)
+        && format('uplc-metadata-{0}', github.run_id)
+        || format('uplc-{0}', github.event.pull_request.number || github.ref) }}
   cancel-in-progress: true
 
 jobs:
   uplc:
     name: UPLC
+    if: github.event.action != 'edited' || github.event.changes.base != null
     uses: ./.github/workflows/uplc-check.yml
     with:
       base: ${{ github.base_ref || inputs.base || github.ref_name }}

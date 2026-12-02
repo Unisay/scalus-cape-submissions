@@ -29,11 +29,18 @@ jobs:
           path: source
           persist-credentials: false
 
+      - name: Check out locked base flake
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: base
+          persist-credentials: false
+
       - name: Check out immutable CI tools
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: Unisay/scalus-cape-submissions
-          ref: ff950019f4b669b08f447b65bd1193b5f7104949
+          ref: ab53f91ddb9ee2104dd1db376c0eada07089ab07
           path: tools
           persist-credentials: false
 
@@ -68,7 +75,7 @@ jobs:
       - name: Build and validate generated programs
         run: |
           python3 tools/ci/check.py --branch "$SOURCE_BASE" \
-            --source source --cape cape --results "$RUNNER_TEMP/uplc-ci-results"
+            --source source --flake base --cape cape --results "$RUNNER_TEMP/uplc-ci-results"
 
       - name: Keep build and evaluator evidence
         if: always()
