@@ -1,7 +1,10 @@
 # UPLC checks
 
-CI runs the base branch's `build-scalus` in its locked Nix shell. It removes
-tracked UPLC files from a disposable build directory before invoking the
+For PRs, CI uses the Nix flake at the event's base commit for both `build-scalus`
+and sbt validation. Both commands run in a disposable copy of the PR merge
+revision. Flake changes in a PR take effect for later PR checks after merge.
+Manual runs use the selected revision's flake. CI removes tracked UPLC files
+from the disposable build directory before invoking the
 generators. sbt reports the resolved Scala compiler, Scalus library and loaded
 Scalus compiler plugin. The branch's own Scalus parser checks every fresh UPLC
 program for syntax and free variables.
@@ -10,14 +13,14 @@ program for syntax and free variables.
 CI verifies the CAPE checkout and suite SHA-256 digests before running CAPE's
 `measure` evaluator against each matching generated artifact, including legacy
 preview variants. The run uploads logs and measurement results. On success it
-also records the source revision, toolchain and generated artifact digests.
+also records the source and flake revisions, toolchain and artifact digests.
 
 To run the same checks locally, use a checkout of the source revision under
-test and a clean checkout of the CAPE revision in `profiles.json`:
+test, a checkout providing the base flake and a clean checkout of the CAPE revision in `profiles.json`:
 
 ```sh
 python3 /path/to/tools/ci/check.py --branch main --source "$PWD" \
-  --cape /path/to/cape --results /tmp/uplc-ci-results
+  --flake /path/to/base --cape /path/to/cape --results /tmp/uplc-ci-results
 ```
 
 ## Workflow rollout

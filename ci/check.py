@@ -104,9 +104,10 @@ def pinned_suites(cape, config, suites):
     return paths
 
 
-def validate(source, results, cape, branch):
+def validate(source, flake, results, cape, branch):
     version, profile, config = configuration(branch)
     revision = git(source, "rev-parse", "HEAD")
+    flake_revision = git(flake, "rev-parse", "HEAD")
     suites = pinned_suites(cape, config, profile["suites"])
     with tempfile.TemporaryDirectory(prefix="scalus-ci-") as stage_name:
         stage = Path(stage_name)
@@ -119,7 +120,7 @@ def validate(source, results, cape, branch):
             tracked.add(path.relative_to(stage))
             path.unlink()
 
-        build = ["nix", "develop", "--accept-flake-config", f"path:{stage}", "--command"]
+        build = ["nix", "develop", "--accept-flake-config", f"path:{flake}", "--command"]
         run(build + ["build-scalus"], stage, results / "build.log")
         outputs = inventory(stage, tracked, suites)
         shutil.copyfile(TOOLS / "toolchain.sbt", stage / "ci-toolchain.sbt")
@@ -142,7 +143,8 @@ def validate(source, results, cape, branch):
             run([str(measure), "-i", str(stage / relative), "-t", str(suites[scenario]),
                  "-o", str(destination.with_suffix(".json"))], stage, destination.with_suffix(".log"))
 
-        summary = {"base": branch, "source_revision": revision, "scalus": version,
+        summary = {"base": branch, "source_revision": revision, "flake_revision": flake_revision,
+                   "scalus": version,
                    "scala": profile["scala"], "artifacts": artifacts, "cape_revision": config["revision"],
                    "evaluated_outputs": {str(path): {"suite": scenario, "sha256": digest(stage / path)}
                                          for path, scenario in outputs.items()}}
@@ -154,12 +156,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--branch", required=True)
     parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--flake", type=Path, required=True, help="Checkout providing the locked Nix flake")
     parser.add_argument("--cape", type=Path, required=True)
     parser.add_argument("--results", type=Path, required=True)
     args = parser.parse_args()
     try:
         args.results.mkdir(parents=True, exist_ok=False)
-        validate(args.source.resolve(), args.results.resolve(), args.cape.resolve(), args.branch)
+        validate(args.source.resolve(), args.flake.resolve(), args.results.resolve(),
+                 args.cape.resolve(), args.branch)
     except (CheckError, OSError, ValueError, subprocess.CalledProcessError) as error:
         sys.exit(f"CI failed: {error}")
 

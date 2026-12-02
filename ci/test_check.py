@@ -1,10 +1,11 @@
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from check import CheckError, configuration, digest, inventory, pinned_suites, run, toolchain
+from check import CheckError, configuration, digest, inventory, pinned_suites, run, toolchain, validate
 
 
 
@@ -80,6 +81,35 @@ class RunnerTests(unittest.TestCase):
         with patch("check.git", side_effect=[config["revision"], ""]):
             with self.assertRaisesRegex(CheckError, "fixture hash mismatch"):
                 pinned_suites(self.root, config, ["htlc"])
+
+    def test_both_nix_commands_use_the_base_flake_from_staged_sources(self):
+        source, base, results = (self.root / name for name in ("source", "base", "results"))
+        source.mkdir()
+        results.mkdir()
+        (source / "src").mkdir()
+        (source / "src/test.scala").write_text("PR source")
+        (source / "flake.nix").write_text("PR flake")
+        subprocess.run(["git", "init", "--quiet", str(source)], check=True)
+        subprocess.run(["git", "-C", str(source), "add", "."], check=True)
+        subprocess.run([
+            "git", "-C", str(source), "-c", "user.name=CI", "-c", "user.email=ci@example.invalid",
+            "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Stage test inputs",
+        ], check=True)
+        subprocess.run(["git", "clone", "--quiet", str(source), str(base)], check=True)
+
+        def assert_base_command(arguments, cwd, log):
+            self.assertEqual(arguments[:5], [
+                "nix", "develop", "--accept-flake-config", f"path:{base}", "--command",
+            ])
+            self.assertNotIn(cwd, (source, base))
+            self.assertEqual((cwd / "src/test.scala").read_text(), "PR source")
+
+        with (patch("check.pinned_suites", return_value={}),
+              patch("check.run", side_effect=assert_base_command) as runner,
+              patch("check.toolchain", side_effect=CheckError("Stop after both Nix commands"))):
+            with self.assertRaisesRegex(CheckError, "Stop after both Nix commands"):
+                validate(source, base, results, self.root, "main")
+        self.assertEqual([call.args[0][5] for call in runner.call_args_list], ["build-scalus", "sbt"])
 
     def test_build_and_evaluator_failures_retain_log(self):
         for job in ("build", "measure"):
