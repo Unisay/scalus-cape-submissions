@@ -40,7 +40,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: Unisay/scalus-cape-submissions
-          ref: ab53f91ddb9ee2104dd1db376c0eada07089ab07
+          ref: 296565dc6f8462082470a9e7ffccf42611441636
           path: tools
           persist-credentials: false
 
