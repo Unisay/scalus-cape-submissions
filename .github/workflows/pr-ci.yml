@@ -1,0 +1,30 @@
+name: UPLC CI
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, edited]
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Branch profile (blank uses the selected branch)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # Keep title and description edits out of the group for active checks.
+  group: >-
+    ${{ (github.event.action == 'edited' && !github.event.changes.base)
+        && format('uplc-metadata-{0}', github.run_id)
+        || format('uplc-{0}', github.event.pull_request.number || github.ref) }}
+  cancel-in-progress: true
+
+jobs:
+  uplc:
+    name: UPLC
+    if: github.event.action != 'edited' || github.event.changes.base != null
+    uses: Unisay/scalus-cape-submissions/.github/workflows/uplc-check.yml@main
+    with:
+      base: ${{ github.base_ref || inputs.base || github.ref_name }}
